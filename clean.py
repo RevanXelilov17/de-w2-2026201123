@@ -18,3 +18,9 @@ print("Baslangic:", len(orders), "sifaris,", len(customers), "musteri")
 n = len(orders)
 orders = orders.drop_duplicates()
 qeyd("unikalliq_sifaris", n, len(orders), n - len(orders), "Tam tekrar setirler geliri iki defe sayir")
+
+# 2. Tamliq
+n = len(orders)
+orders["amount"] = pd.to_numeric(orders["amount"], errors="coerce")
+orders = orders.dropna(subset=["amount"])
+qeyd("tamliq_amount", n, len(orders), n - len(orders), "N/A meblegi texmin etmek uydurma gelir yaradar")
