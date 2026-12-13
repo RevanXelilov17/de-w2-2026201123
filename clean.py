@@ -24,3 +24,8 @@ n = len(orders)
 orders["amount"] = pd.to_numeric(orders["amount"], errors="coerce")
 orders = orders.dropna(subset=["amount"])
 qeyd("tamliq_amount", n, len(orders), n - len(orders), "N/A meblegi texmin etmek uydurma gelir yaradar")
+
+# 3. Duzgunluk
+n = len(orders)
+orders = orders[orders["amount"] > 0]
+qeyd("duzgunluk_menfi", n, len(orders), n - len(orders), "Sifaris meblegi menfi ola bilmez")
