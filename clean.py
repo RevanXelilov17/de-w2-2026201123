@@ -75,3 +75,25 @@ df = orders.merge(customers, on="customer_id", how="left", validate="m:1", indic
 tapilmayan = int((df["_merge"] == "left_only").sum())
 df["city"] = df["city"].fillna("Namelum")
 qeyd("birlesdirme", n, len(df), tapilmayan, "Musterisi tapilmayanlar saxlanildi")
+
+# 8. Analitik cedveller
+tamam = df[df["status"] == "completed"].copy()
+tamam["ay"] = tamam["order_date"].dt.month
+pivot = tamam.pivot_table(index="city", columns="ay", values="amount", aggfunc="sum", fill_value=0).round(2)
+pivot.to_csv("pivot_city_month.csv", encoding="utf-8-sig")
+print(pivot.to_string())
+
+s = tamam[tamam["_merge"] == "both"].sort_values(["customer_id", "order_date", "order_id"]).copy()
+s["no"] = s.groupby("customer_id").cumcount()
+s["ferq"] = s.groupby("customer_id")["order_date"].diff().dt.days
+print("Median gun:", s.loc[s["no"] == 1, "ferq"].median())
+
+ay = tamam.groupby("ay")["amount"].sum()
+seher = tamam.groupby("city")["amount"].sum()
+print("En gelirli ay:", ay.idxmax(), round(ay.max(), 2))
+print("En gelirli seher:", seher.idxmax(), round(seher.max(), 2))
+print("Umumi gelir:", round(tamam["amount"].sum(), 2))
+
+xam = pd.read_json(f"customers_{ID}.jsonl", lines=True)[["customer_id"]]
+sisik = tamam[["customer_id", "amount"]].merge(xam, on="customer_id", how="left")
+print("Dublikat musteri silinmese artiq gelir:", round(sisik["amount"].sum() - tamam["amount"].sum(), 2))
