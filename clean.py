@@ -64,3 +64,14 @@ n = len(orders)
 orders[orders["amount"] > HEDD].to_csv("outliers.csv", index=False)
 orders = orders[orders["amount"] <= HEDD]
 qeyd("deqiqlik_outlier", n, len(orders), n - len(orders), "969 ile 3290 arasinda bosluq var, boyukler sehv sayildi")
+
+# 7. Birlesdirme
+n = len(customers)
+customers = customers.drop_duplicates(subset="customer_id")
+qeyd("unikalliq_musteri", n, len(customers), n - len(customers), "Tekrar musteri sifarisi ikiqat edir")
+
+n = len(orders)
+df = orders.merge(customers, on="customer_id", how="left", validate="m:1", indicator=True)
+tapilmayan = int((df["_merge"] == "left_only").sum())
+df["city"] = df["city"].fillna("Namelum")
+qeyd("birlesdirme", n, len(df), tapilmayan, "Musterisi tapilmayanlar saxlanildi")
