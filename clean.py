@@ -37,3 +37,23 @@ orders["order_date"] = pd.to_datetime(orders["order_date"], format="%d.%m.%Y")
 orders = orders[orders["order_date"] <= SON_TARIX]
 qeyd("vaxtinda_olma", n, len(orders), n - len(orders), "Data 2026-ci ile aiddir, 2027 tarixi sehvdir")
 print("13.12.2026-dan sonraki setir:", (orders["order_date"] > "2026-12-13").sum())
+
+# 5. Ardicilliq
+n = len(orders)
+deyisen = (orders["status"] != orders["status"].str.lower()).sum()
+orders["status"] = orders["status"].str.lower()
+qeyd("ardicilliq_status", n, len(orders), int(deyisen), "Completed ve completed eyni statusdur")
+
+SEHERLER = {"bakı": "Bakı", "baku": "Bakı", "baki": "Bakı",
+            "gəncə": "Gəncə", "gence": "Gəncə", "ganja": "Gəncə",
+            "sumqayıt": "Sumqayıt", "sumgait": "Sumqayıt",
+            "lənkəran": "Lənkəran", "lankaran": "Lənkəran"}
+n = len(customers)
+kohne = customers["city"]
+customers["city"] = kohne.map(lambda s: SEHERLER[unicodedata.normalize("NFC", s).strip().lower()])
+qeyd("ardicilliq_seher", n, len(customers), int((kohne != customers["city"]).sum()), "Eyni seher muxtelif yazilib")
+
+kohne = customers["phone"]
+tel = kohne.str.replace(r"[^0-9+]", "", regex=True)
+customers["phone"] = tel.str.replace(r"^0", "+994", regex=True)
+qeyd("ardicilliq_telefon", n, len(customers), int((kohne != customers["phone"]).sum()), "Bir telefon formati")
