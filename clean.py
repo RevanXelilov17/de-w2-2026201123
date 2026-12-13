@@ -1,0 +1,20 @@
+﻿import unicodedata
+import pandas as pd
+
+ID = "2026201123"
+log = []
+
+def qeyd(addim, evvel, sonra, tesir, sebeb):
+    log.append([addim, evvel, sonra, tesir, sebeb])
+    pd.DataFrame(log, columns=["addim", "evvel_setir", "sonra_setir",
+        "tesir_eden_setir", "sebeb"]).to_csv("cleaning_log.csv", index=False, encoding="utf-8-sig")
+    print(f"{addim}: {evvel} -> {sonra} (tesir: {tesir})")
+
+orders = pd.read_csv(f"orders_{ID}.csv")
+customers = pd.read_json(f"customers_{ID}.jsonl", lines=True)
+print("Baslangic:", len(orders), "sifaris,", len(customers), "musteri")
+
+# 1. Unikalliq
+n = len(orders)
+orders = orders.drop_duplicates()
+qeyd("unikalliq_sifaris", n, len(orders), n - len(orders), "Tam tekrar setirler geliri iki defe sayir")
