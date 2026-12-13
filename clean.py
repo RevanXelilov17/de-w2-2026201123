@@ -57,3 +57,10 @@ kohne = customers["phone"]
 tel = kohne.str.replace(r"[^0-9+]", "", regex=True)
 customers["phone"] = tel.str.replace(r"^0", "+994", regex=True)
 qeyd("ardicilliq_telefon", n, len(customers), int((kohne != customers["phone"]).sum()), "Bir telefon formati")
+
+# 6. Deqiqlik
+HEDD = 2000
+n = len(orders)
+orders[orders["amount"] > HEDD].to_csv("outliers.csv", index=False)
+orders = orders[orders["amount"] <= HEDD]
+qeyd("deqiqlik_outlier", n, len(orders), n - len(orders), "969 ile 3290 arasinda bosluq var, boyukler sehv sayildi")
