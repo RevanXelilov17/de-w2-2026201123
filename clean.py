@@ -29,3 +29,11 @@ qeyd("tamliq_amount", n, len(orders), n - len(orders), "N/A meblegi texmin etmek
 n = len(orders)
 orders = orders[orders["amount"] > 0]
 qeyd("duzgunluk_menfi", n, len(orders), n - len(orders), "Sifaris meblegi menfi ola bilmez")
+
+# 4. Vaxtinda olma
+SON_TARIX = "2026-12-31"
+n = len(orders)
+orders["order_date"] = pd.to_datetime(orders["order_date"], format="%d.%m.%Y")
+orders = orders[orders["order_date"] <= SON_TARIX]
+qeyd("vaxtinda_olma", n, len(orders), n - len(orders), "Data 2026-ci ile aiddir, 2027 tarixi sehvdir")
+print("13.12.2026-dan sonraki setir:", (orders["order_date"] > "2026-12-13").sum())
